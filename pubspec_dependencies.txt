@@ -1,0 +1,3 @@
+# Add these under "dependencies:" in pubspec.yaml (same go_router version as Section 5):
+  go_router: ^18.1.1
+  shared_preferences: ^2.3.0
