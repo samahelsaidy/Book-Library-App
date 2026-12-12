@@ -2,117 +2,59 @@
 
 ## Project Overview
 
-**Book Library App** is a personal book library application built with Flutter. Users create
-an account, browse a catalog of real books, and save the ones they like to their own
-favorites list. Every account keeps its own data, so the app works as a small personal
-library for each reader.
+**Book Library App** is a personal book library application built with Flutter. Users can create an account, browse a catalog of real books, and save the books they like to their own favorites list. Each account has its own personal data, making the app a small personal library for every reader.
 
-The project was built as a university Flutter project.
+The project was developed as a university Flutter project.
 
 ## Main Features
 
-- **Login and Sign Up** with form validation (name, email format, password length, password confirmation).
-- **User accounts with separate personal data.** Each account has a unique id, and favorites are stored per user.
-- **Saved session.** The app remembers who was logged in; Logout asks for confirmation and ends the session.
-- **Home page** with a *Recommended Books* grid showing each book's cover, title, author and rating (when available).
-- **Favorites management.** Add or remove a book with the heart button; the Favorites page lists the current user's favorites.
-- **Dynamic statistics.** Home shows **Total Books** (books in the catalog) and **Favorites** (the user's count); the Favorites tab shows a live badge.
-- **Real book data** from the Open Library API, with loading, error and Retry states.
+- **Login and Sign Up:** Create an account and log in with form validation, including email format, password length, and password confirmation.
+- **Separate User Accounts:** Each account has a unique ID, and every user's favorites are stored separately.
+- **Saved Session:** The app remembers the logged-in user. Logout asks for confirmation and ends the current session.
+- **Home Page:** Displays a Recommended Books grid with book covers, titles, authors, and ratings when available.
+- **Favorites Management:** Users can add or remove books using the heart button. The Favorites page displays the current user's saved books.
+- **Dynamic Statistics:** The Home page displays Total Books and Favorites counts. The Favorites tab also shows a live favorites badge.
+- **Real Book Data:** Books are fetched from the Open Library API, with loading, error, and retry states.
 
 ## Technologies Used
 
 | Technology | Purpose |
 |---|---|
-| Flutter and Dart | UI and application code |
-| `go_router` | Navigation and route protection (redirects to Login when nobody is logged in) |
-| `flutter_riverpod` | State management (current user, book catalog, user data) |
+| Flutter and Dart | User interface and application development |
+| `go_router` | Navigation and route protection |
+| `flutter_riverpod` | State management |
 | `dio` | HTTP requests to the Open Library API |
-| `shared_preferences` | Local storage for accounts, session and favorites |
+| `shared_preferences` | Local storage for accounts, sessions, and favorites |
 
-Development only: `flutter_lints` (code analysis) and `shared_preferences_platform_interface` (fake storage in tests).
+Development and testing dependencies include `flutter_lints` and `shared_preferences_platform_interface`.
 
 ## Project Structure
 
-```
+```text
 lib/
-  main.dart, router.dart     App start, theme setup, routes and route guard
-  screens/                   Login, Sign Up, Home, Favorites pages
-  widgets/                   Reusable UI: book card and cover, statistic card, bottom
-                             navigation bar, password field, brand logo, error view
-  models/                    Book, UserAccount, UserData (favorites)
-  services/                  Open Library API (Dio), local auth storage, user data storage
-  providers/                 Riverpod providers: auth, book catalog, user data
-  theme/app_theme.dart       Colors and text styles
-  utils/validators.dart      Form validation rules
-assets/images/               Login illustration
-test/                        Unit tests (models, validators, accounts and data separation)
+  main.dart
+  router.dart
+  screens/       Login, Sign Up, Home, and Favorites pages
+  widgets/       Reusable UI components
+  models/        Book, UserAccount, and UserData models
+  services/      API and local storage services
+  providers/     Riverpod providers
+  theme/         App colors and text styles
+  utils/         Form validation helpers
+
+assets/
+  images/        Login illustration
+
+test/            Unit tests
 ```
 
 ## How the App Works
 
-1. **Sign Up / Login.** A new user creates an account on Sign Up, then logs in. Login checks both email and password.
-2. **Home.** After login the user sees the statistics and the recommended books. Pages other than Login and Sign Up are protected by the router.
-3. **Favorites.** Tapping a heart on any book saves it for the current user. The Favorites tab shows those books.
-4. **Separate data.** Accounts are stored as a list, and each user's favorites are stored under their own id. When the user changes (login or logout), the app loads that user's data, so one account never sees another's favorites.
-5. **Book data.** `BookApiService` sends one request to Open Library (`/search.json`, fiction subject, 30 books). Results become `Book` objects shared by all users, and covers load from Open Library's cover service. If the request fails, the app shows an error message with a Retry button.
-
-# Book Library App
-
-## Project Overview
-
-**Book Library App** is a personal book library application built with Flutter. Users create
-an account, browse a catalog of real books, and save the ones they like to their own
-favorites list. Every account keeps its own data, so the app works as a small personal
-library for each reader.
-
-The project was built as a university Flutter project.
-
-## Main Features
-
-- **Login and Sign Up** with form validation (name, email format, password length, password confirmation).
-- **User accounts with separate personal data.** Each account has a unique id, and favorites are stored per user.
-- **Saved session.** The app remembers who was logged in; Logout asks for confirmation and ends the session.
-- **Home page** with a *Recommended Books* grid showing each book's cover, title, author and rating (when available).
-- **Favorites management.** Add or remove a book with the heart button; the Favorites page lists the current user's favorites.
-- **Dynamic statistics.** Home shows **Total Books** (books in the catalog) and **Favorites** (the user's count); the Favorites tab shows a live badge.
-- **Real book data** from the Open Library API, with loading, error and Retry states.
-
-## Technologies Used
-
-| Technology | Purpose |
-|---|---|
-| Flutter and Dart | UI and application code |
-| `go_router` | Navigation and route protection (redirects to Login when nobody is logged in) |
-| `flutter_riverpod` | State management (current user, book catalog, user data) |
-| `dio` | HTTP requests to the Open Library API |
-| `shared_preferences` | Local storage for accounts, session and favorites |
-
-Development only: `flutter_lints` (code analysis) and `shared_preferences_platform_interface` (fake storage in tests).
-
-## Project Structure
-
-```
-lib/
-  main.dart, router.dart     App start, theme setup, routes and route guard
-  screens/                   Login, Sign Up, Home, Favorites pages
-  widgets/                   Reusable UI: book card and cover, statistic card, bottom
-                             navigation bar, password field, brand logo, error view
-  models/                    Book, UserAccount, UserData (favorites)
-  services/                  Open Library API (Dio), local auth storage, user data storage
-  providers/                 Riverpod providers: auth, book catalog, user data
-  theme/app_theme.dart       Colors and text styles
-  utils/validators.dart      Form validation rules
-assets/images/               Login illustration
-test/                        Unit tests (models, validators, accounts and data separation)
-```
-
-## How the App Works
-
-1. **Sign Up / Login.** A new user creates an account on Sign Up, then logs in. Login checks both email and password.
-2. **Home.** After login the user sees the statistics and the recommended books. Pages other than Login and Sign Up are protected by the router.
-3. **Favorites.** Tapping a heart on any book saves it for the current user. The Favorites tab shows those books.
-4. **Separate data.** Accounts are stored as a list, and each user's favorites are stored under their own id. When the user changes (login or logout), the app loads that user's data, so one account never sees another's favorites.
-5. **Book data.** `BookApiService` sends one request to Open Library (`/search.json`, fiction subject, 30 books). Results become `Book` objects shared by all users, and covers load from Open Library's cover service. If the request fails, the app shows an error message with a Retry button.
+1. **Sign Up / Login:** A new user creates an account and then logs in. Login checks both the email and password.
+2. **Home:** After logging in, the user can view the recommended books and personal statistics. Protected pages require authentication.
+3. **Favorites:** Tapping the heart button saves a book to the current user's favorites. The Favorites page displays those saved books.
+4. **Separate User Data:** Each user's favorites are stored using their unique account ID. When users log in or out, the app loads the corresponding data.
+5. **Book Data:** The `BookApiService` fetches 30 fiction books from the Open Library API. The results are converted into Book objects, and covers are loaded from Open Library. If the request fails, the app displays an error message and a Retry button.
 
 ## Installation and Running
 
@@ -123,55 +65,32 @@ git clone YOUR_REPOSITORY_URL
 cd book_tracker
 flutter pub get
 flutter run
+```
 
-# 2. Install dependencies
-flutter pub get
+An internet connection is required to load book data from the Open Library API.
 
-# 3. Run the app (an internet connection is required for book data)
-flutter run
+To analyze and test the project:
 
-# Optional: analyze and test
+```bash
 flutter analyze
 flutter test
 ```
 
-In `android/app/src/main/AndroidManifest.xml`, set `android:label="Book Library App"`. For
-release builds also add `<uses-permission android:name="android.permission.INTERNET"/>`.
-
 ## Screenshots
 
 | Login | Sign Up |
-|:---:|:---:|
-| _Screenshot to be added_ | _Screenshot to be added_ |
+|---|---|
+| Screenshot to be added | Screenshot to be added |
 
 | Home | Favorites |
-|:---:|:---:|
-| _Screenshot to be added_ | _Screenshot to be added_ |
+|---|---|
+| Screenshot to be added | Screenshot to be added |
 
 ## Future Development
 
-Four additional pages are planned for a later stage. They are **not** part of the current implementation, which includes only Login, Sign Up, Home and Favorites.
+Four additional pages are planned for a later stage. They are not included in the current implementation, which consists of Login, Sign Up, Home, and Favorites.
 
 ## Known Limitations
 
-- Passwords are stored as plain text in local storage. This is an educational local login, not secure.
-- The catalog is a single Open Library request (30 books); a saved favorite that is no longer in the results is not shown.
-
-## Screenshots
-
-| Login | Sign Up |
-|:---:|:---:|
-| _Screenshot to be added_ | _Screenshot to be added_ |
-
-| Home | Favorites |
-|:---:|:---:|
-| _Screenshot to be added_ | _Screenshot to be added_ |
-
-## Future Development
-
-Four additional pages are planned for a later stage. They are **not** part of the current implementation, which includes only Login, Sign Up, Home and Favorites.
-
-## Known Limitations
-
-- Passwords are stored as plain text in local storage. This is an educational local login, not secure.
-- The catalog is a single Open Library request (30 books); a saved favorite that is no longer in the results is not shown.
+- Passwords are stored as plain text in local storage. This is an educational local login system and is not secure for production use.
+- The book catalog uses a single Open Library API request that retrieves 30 books. A saved favorite may not appear if its book is no longer included in the fetched results.
