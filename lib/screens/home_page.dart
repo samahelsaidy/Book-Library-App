@@ -21,6 +21,54 @@ class HomePage extends ConsumerStatefulWidget {
 }
 
 class _HomePageState extends ConsumerState<HomePage> {
+
+  final ScrollController _scrollController = ScrollController();
+
+  bool _isLoadingMore = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _scrollController.addListener(_onScroll);
+  }
+
+  void _onScroll() {
+    if (!_scrollController.hasClients) return;
+
+    // Start loading when 500 pixels remain.
+    if (_scrollController.position.extentAfter < 500) {
+      _loadMoreBooks();
+    }
+  }
+
+  Future<void> _loadMoreBooks() async {
+    final notifier = ref.read(booksProvider.notifier);
+
+    if (_isLoadingMore ||
+        notifier.isLoadingMore ||
+        !notifier.hasMore) {
+      return;
+    }
+
+    setState(() {
+      _isLoadingMore = true;
+    });
+
+    await notifier.loadMore();
+
+    if (!mounted) return;
+
+    setState(() {
+      _isLoadingMore = false;
+    });
+  }
+
+  @override
+  void dispose() {
+    _scrollController.dispose();
+    super.dispose();
+  }
+
   Future<void> _logout() async {
     final confirmed = await showDialog<bool>(
       context: context,
@@ -151,6 +199,7 @@ class _HomePageState extends ConsumerState<HomePage> {
     final favoriteCount = ref.watch(currentUserDataProvider).favoriteIds.length;
 
     return CustomScrollView(
+      controller: _scrollController,
       slivers: [
         SliverPadding(
           padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
@@ -162,11 +211,6 @@ class _HomePageState extends ConsumerState<HomePage> {
               mainAxisSpacing: 10,
             ),
             delegate: SliverChildListDelegate([
-              StatisticCard(
-                icon: Icons.menu_book,
-                value: books.length,
-                label: 'Total Books',
-              ),
               StatisticCard(
                 icon: Icons.favorite_border,
                 value: favoriteCount,
@@ -191,6 +235,24 @@ class _HomePageState extends ConsumerState<HomePage> {
                 return BookCard(key: ValueKey(book.id), book: book);
               },
               childCount: books.length,
+            ),
+          ),
+        ),
+
+        SliverToBoxAdapter(
+          child: Padding(
+            padding: const EdgeInsets.all(20),
+            child: Center(
+              child: _isLoadingMore
+                  ? const CircularProgressIndicator()
+                  : ref.read(booksProvider.notifier).loadMoreError != null
+                  ? TextButton(
+                onPressed: _loadMoreBooks,
+                child: const Text('Retry loading books'),
+              )
+                  : ref.read(booksProvider.notifier).hasMore
+                  ? const SizedBox(height: 20)
+                  : const Text('No more books'),
             ),
           ),
         ),
