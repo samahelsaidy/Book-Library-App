@@ -22,7 +22,75 @@ final bookApiServiceProvider = Provider<BookApiService>((ref) {
 // The shared catalog (same for every user).
 // Handles loading / error / data. "retry: null" means: do not retry
 // automatically, so the Retry button is shown right away.
-final booksProvider = FutureProvider<List<Book>>(
-  (ref) => ref.watch(bookApiServiceProvider).getBooks(),
-  retry: (retryCount, error) => null,
+
+class BooksNotifier extends AsyncNotifier<List<Book>> {
+  int _offset = 0;
+  bool hasMore = true;
+  bool isLoadingMore = false;
+  Object? loadMoreError;
+
+  static const int _pageSize = 30;
+
+  @override
+  Future<List<Book>> build() async {
+    _offset = 0;
+    hasMore = true;
+    isLoadingMore = false;
+    loadMoreError = null;
+
+    final books = await ref
+        .read(bookApiServiceProvider)
+        .getBooks(offset: 0, limit: _pageSize);
+
+    _offset = books.length;
+    hasMore = books.length == _pageSize;
+
+    return books;
+  }
+
+  Future<void> loadMore() async {
+    final currentBooks = state.asData?.value;
+
+    if (currentBooks == null ||
+        !hasMore ||
+        isLoadingMore) {
+      return;
+    }
+
+    isLoadingMore = true;
+    loadMoreError = null;
+
+    try {
+      final newBooks = await ref
+          .read(bookApiServiceProvider)
+          .getBooks(
+        offset: _offset,
+        limit: _pageSize,
+      );
+
+      final existingIds = currentBooks.map((book) => book.id).toSet();
+
+      final uniqueBooks = newBooks
+          .where((book) => existingIds.add(book.id))
+          .toList();
+
+      state = AsyncData([
+        ...currentBooks,
+        ...uniqueBooks,
+      ]);
+
+      _offset += newBooks.length;
+      hasMore = newBooks.length == _pageSize;
+    } catch (error) {
+      loadMoreError = error;
+    } finally {
+      isLoadingMore = false;
+    }
+  }
+}
+
+final booksProvider =
+AsyncNotifierProvider<BooksNotifier, List<Book>>(
+  BooksNotifier.new,
 );
+
